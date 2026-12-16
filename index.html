@@ -530,8 +530,6 @@ function drawMap(){
  map=L.map("lmap",{scrollWheelZoom:false,zoomSnap:.25});
  const E="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_";
  L.tileLayer(E+"Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"© Esri, HERE, Garmin, © OpenStreetMap"}).addTo(map);
- map.createPane("lbl").style.zIndex=450;map.getPane("lbl").style.pointerEvents="none";
- L.tileLayer(E+"Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,pane:"lbl"}).addTo(map);
  const feats=[...ZONES.features].sort((a,b)=>b.properties.ToBreak-a.properties.ToBreak);
  zl=L.geoJSON({type:"FeatureCollection",features:feats},{interactive:false,style:f=>f.properties.ToBreak==60?{color:"#e2412f",weight:2,fillColor:"#e2412f",fillOpacity:.45}:{color:"#3e6be0",weight:2,fillColor:"#3e6be0",fillOpacity:.25}}).addTo(map);
  map.fitBounds(zl.getBounds(),{padding:[16,16]});
