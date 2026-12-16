@@ -293,7 +293,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 footer b{color:var(--ink);font:800 16px/1.4 var(--fd)}
 #toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:2000;background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:700}
 </style>
-<footer><b>Өвийн жим</b><span data-t="foot2">Археологийн өвийн биет дурсгалд тулгуурласан аяллын маршрут · DataQuest төсөл · Газрын зураг: © OpenStreetMap, © CARTO, багийн ArcGIS шинжилгээ</span></footer>
+<footer><b>Өвийн жим</b><span data-t="foot2">Археологийн өвийн биет дурсгалд тулгуурласан аяллын маршрут · DataQuest төсөл · Газрын зураг: © Esri, © OpenStreetMap, багийн ArcGIS шинжилгээ</span></footer>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -458,7 +458,7 @@ const T={
   sites_t:"Дурсгалууд.",sites_p:"Туршилтын бүсийн жишээ дурсгал. Археологичдын жагсаалт ирэхэд нэмэгдэнэ.",q:"Дурсгал хайх",all:"Бүгд",none:"Илэрц олдсонгүй.",
   route_t:"Маршрут.",route_p:"Жишээ аялал: Улаанбаатараас нэг өдөрт.",r_start:"Улаанбаатар",r_start_s:"Гарах цэг",r_qr:"QR уншуул",r_qr_s:"Хөшөөний хажууд",r_ar:"AR-аар үз",r_ar_s:"Чулууг утсан дээрээ 3D-ээр",route_n:"Олон зогсоолтой маршрутыг археологичдын жагсаалт ирсний дараа нэмнэ.",
   ab_t:"Газар дээр нь очиж мэдэр.",ab_1p:"Дурсгал бүрийн хажууд. Уншуулахад тухайн дурсгалын хуудас нээгдэнэ.",ab_2p:"Чулууг утсан дээрээ 3D-ээр байрлуулж, тойрон харна.",ab_3:"1 ба 3 цаг",ab_3p:"Улаанбаатараас машинаар хүрэх хугацаагаар дурсгалуудыг бүсэлсэн.",ab_btn:"Газрын зураг нээх →",ab_note:"Үе бүрийн он, тайлбар нь ноорог: археологич баталгаажуулна.",
-  foot2:"Археологийн өвийн биет дурсгалд тулгуурласан аяллын маршрут · DataQuest төсөл · Газрын зураг: © OpenStreetMap, © CARTO, багийн ArcGIS шинжилгээ",
+  foot2:"Археологийн өвийн биет дурсгалд тулгуурласан аяллын маршрут · DataQuest төсөл · Газрын зураг: © Esri, © OpenStreetMap, багийн ArcGIS шинжилгээ",
   back:"← Дурсгалууд",share:"Холбоос хуваалцах",m3d:"3D ба AR.",hypn:"3D загвар нь жишээ хэлбэр: бодит хэмжээ, хэлбэрийг археологичид батлаагүй.",load3d:"3D загвар нээх",ar:"AR-аар харах",
   visit:"Очихын өмнө.",rulesn:"Ерөнхий зөвлөмж. Дурсгал тус бүрийн хамгаалалтын дэглэмийг Соёлын өвийн үндэсний төвтэй тулгана.",report:"Эвдрэл, зөрчил харсан уу?",reportt:"Ухсан нүх, бичээс, будаг, хог зэргийг зураг, байршилтай нь мэдээлнэ үү. Мэдээлэх маягт удахгүй нэмэгдэнэ.",
   copied:"Холбоос хуулагдлаа",illu:"Зурмал дүрслэл · бодит зураг удахгүй",sample:"Жишээ текст, эх сурвалж: ",sample2:". Археологичид шалгаж батална.",hidden:"Нарийн байршлыг хамгаалах үүднээс нийтэлсэнгүй",
@@ -477,7 +477,7 @@ const T={
   sites_t:"Monuments.",sites_p:"A sample monument from the pilot area. More will come with the archaeologists' list.",q:"Search monuments",all:"All",none:"No results.",
   route_t:"Route.",route_p:"Sample trip: one day from Ulaanbaatar.",r_start:"Ulaanbaatar",r_start_s:"Start",r_qr:"Scan the QR",r_qr_s:"Beside the stele",r_ar:"See it in AR",r_ar_s:"The stone in 3D on your phone",route_n:"Multi-stop routes will be added with the archaeologists' list.",
   ab_t:"Go and feel it on site.",ab_1p:"Beside every monument. Scan it to open that monument's page.",ab_2p:"Place the stone on your phone in 3D and walk around it.",ab_3:"1 and 3 hours",ab_3p:"Monuments are grouped by driving time from Ulaanbaatar.",ab_btn:"Open the map →",ab_note:"Era dates and captions are drafts, to be confirmed by archaeologists.",
-  foot2:"Travel routes based on physical archaeological heritage · DataQuest project · Map: © OpenStreetMap, © CARTO, team ArcGIS analysis",
+  foot2:"Travel routes based on physical archaeological heritage · DataQuest project · Map: © Esri, © OpenStreetMap, team ArcGIS analysis",
   back:"← Monuments",share:"Share link",m3d:"3D and AR.",hypn:"The 3D model is a placeholder shape; size and form are not confirmed by archaeologists.",load3d:"Open 3D model",ar:"View in AR",
   visit:"Before you go.",rulesn:"General guidance. Each site's protection rules will be checked with the National Center for Cultural Heritage.",report:"Seen damage or a violation?",reportt:"Report holes, graffiti, paint or litter with a photo and location. A report form is coming soon.",
   copied:"Link copied",illu:"Illustration · real photo coming soon",sample:"Sample text, source: ",sample2:". To be verified by archaeologists.",hidden:"Exact location withheld to protect the site",
@@ -528,7 +528,10 @@ function openSheet(s){
 function drawMap(){
  if(map||!window.L)return;
  map=L.map("lmap",{scrollWheelZoom:false,zoomSnap:.25});
- L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:18,attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+ const E="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_";
+ L.tileLayer(E+"Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"© Esri, HERE, Garmin, © OpenStreetMap"}).addTo(map);
+ map.createPane("lbl").style.zIndex=450;map.getPane("lbl").style.pointerEvents="none";
+ L.tileLayer(E+"Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,pane:"lbl"}).addTo(map);
  const feats=[...ZONES.features].sort((a,b)=>b.properties.ToBreak-a.properties.ToBreak);
  zl=L.geoJSON({type:"FeatureCollection",features:feats},{interactive:false,style:f=>f.properties.ToBreak==60?{color:"#e2412f",weight:2,fillColor:"#e2412f",fillOpacity:.45}:{color:"#3e6be0",weight:2,fillColor:"#3e6be0",fillOpacity:.25}}).addTo(map);
  map.fitBounds(zl.getBounds(),{padding:[16,16]});
@@ -552,7 +555,7 @@ function showSite(s){
  $("s-facts").innerHTML=f.map((a,i)=>`<dt>${esc(a)}</dt><dd>${esc(v[i])}</dd>`).join("");
  $("s-rules").innerHTML=tx("rules").map(r=>`<li>${esc(r)}</li>`).join("");
  $("s-dir").href=dirURL(s);$("s-dir").hidden=!s.public;
- const url=location.href.split("#")[0]+"#"+s.id;$("s-url").textContent=url;
+ const url=location.origin+location.pathname+"#"+s.id;$("s-url").textContent=url;
  load("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(()=>{const q=$("qr");q.innerHTML="";new QRCode(q,{text:url,width:512,height:512,correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{});
  $("s-share").onclick=async()=>{try{if(navigator.share){await navigator.share({title:d.name,url});return}}catch(e){}try{await navigator.clipboard.writeText(url);toast(tx("copied"))}catch(e){toast(url)}};
  $("s-3d").hidden=false;$("mvbox").hidden=true;$("mvbox").innerHTML="";
