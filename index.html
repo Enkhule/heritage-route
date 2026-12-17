@@ -44,7 +44,8 @@ a{color:inherit}[hidden]{display:none!important}
 .top nav{display:flex;gap:22px;margin-left:auto}
 .top nav a{font:700 14px/1 var(--fs);text-decoration:none;color:var(--muted);padding:14px 0}
 .top nav a:hover{color:var(--ink)}
-.top .btn{min-height:44px;padding:10px 16px;font-size:14px}
+.top .btn{min-height:44px;padding:10px 18px;font-size:14px;border-radius:999px}
+.top .btn:hover{transform:none}
 @media(max-width:900px){.top nav{display:none}#lang{margin-left:auto}}
 @media(max-width:400px){.top{padding-left:16px;gap:8px}.brand{font-size:17px}.top .btn{padding:10px 12px}}
 </style>
@@ -219,11 +220,11 @@ a{color:inherit}[hidden]{display:none!important}
 </section>
 
 <style>
-.steps{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--ink)}
+.steps{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border-top:3px solid var(--ink)}
 .steps li{position:relative;padding:18px 18px 0 0}
 .steps li+li{padding-left:18px;border-left:1px solid var(--line)}
 .steps b{display:block;font:800 40px/.9 var(--fd);color:var(--red);margin-bottom:12px}
-.steps strong{display:block;font:700 22px/1.15 var(--fd);margin-bottom:6px}
+.steps strong{display:block;font:700 22px/1.15 var(--fd);margin-bottom:6px;overflow-wrap:break-word}
 .steps a{text-decoration:none}.steps a:hover strong{color:var(--red)}
 .steps span{color:var(--soft);font-size:15px}
 @media(max-width:760px){.steps{grid-template-columns:1fr}.steps li,.steps li+li{padding:16px 0;border-left:0;border-bottom:1px solid var(--line)}.steps b{font-size:28px}}
@@ -551,7 +552,7 @@ function renderList(){
 function renderRoute(){
  const stops=SITES.filter(s=>s.public&&s.zone==60);
  const st=[[tx("r_start"),tx("r_start_s"),""],...stops.map(s=>[s[L_].name,`${tx("zone")[s.zone]} · ${tx("per")[s.period]}`,"#"+s.id]),[tx("r_qr"),tx("r_qr_s"),""],[tx("r_ar"),tx("r_ar_s"),""]];
- $("steps").style.gridTemplateColumns=`repeat(${st.length},minmax(0,1fr))`;
+ $("steps").style.setProperty("--n",st.length);
  $("steps").innerHTML=st.map(([a,b,h],i)=>`<li><b>${no(i)}</b>${h?`<a href="${esc(h)}"><strong>${esc(a)}</strong></a>`:`<strong>${esc(a)}</strong>`}<span>${esc(b)}</span></li>`).join("");
  const d=stops[stops.length-1];
  if(d){let u=dirURL(d,UB);if(stops.length>1)u+="&waypoints="+stops.slice(0,-1).map(s=>s.lat+","+s.lon).join("|");$("r-dir").href=u}
