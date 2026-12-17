@@ -43,15 +43,16 @@ a{color:inherit}[hidden]{display:none!important}
 .brand{font:800 20px/1 var(--fd);text-decoration:none;letter-spacing:-.01em}
 .top nav{display:flex;gap:22px;margin-left:auto}
 .top nav a{font:700 14px/1 var(--fs);text-decoration:none;color:var(--muted);padding:14px 0}
-.top nav a:hover{color:var(--ink)}
+.top nav a:hover,.top nav a[aria-current]{color:var(--ink)}
+body.v-map .top .btn{display:none}body.v-map .top nav{margin-left:auto}
 .top .btn{min-height:44px;padding:10px 18px;font-size:14px;border-radius:999px}
 .top .btn:hover{transform:none}
 @media(max-width:900px){.top nav{display:none}#lang{margin-left:auto}}
 @media(max-width:400px){.top{padding-left:16px;gap:8px}.brand{font-size:17px}.top .btn{padding:10px 12px}}
 </style>
 <header class="top glass">
- <a class="brand" href="#top">Өвийн жим</a>
- <nav aria-label="Цэс"><a href="#map" data-t="nav_map">Газрын зураг</a><a href="#sites" data-t="nav_sites">Дурсгалууд</a><a href="#route" data-t="nav_route">Маршрут</a><a href="#about" data-t="nav_about">Төслийн тухай</a></nav>
+ <a class="brand" href="#map">Өвийн жим</a>
+ <nav aria-label="Цэс"><a href="#map" data-sec="map" data-t="nav_map">Газрын зураг</a><a href="#sites" data-sec="sites" data-t="nav_sites">Дурсгалууд</a><a href="#route" data-sec="route" data-t="nav_route">Маршрут</a><a href="#about" data-sec="about" data-t="nav_about">Төслийн тухай</a></nav>
  <button id="lang" class="ib" type="button" aria-label="Хэл солих" data-ta="langl">EN</button>
  <a class="btn" href="#map" data-t="goMap">Газрын зураг →</a>
 </header>
@@ -71,7 +72,100 @@ a{color:inherit}[hidden]{display:none!important}
  <a class="tab" href="#about" data-sec="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-t="tab_about">Тухай</span></a>
 </nav>
 
-<main id="home">
+<style>
+body.v-map{overflow:hidden;padding-bottom:0}
+#mapv{position:fixed;inset:0}
+#lmap{position:absolute;inset:0;z-index:0;background:#111114}
+.leaflet-container{font-family:var(--fs);background:#111114}
+.leaflet-tooltip.lbl{background:none;border:0;box-shadow:none;color:#f4f1ec;font:800 12px/1 var(--fs);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px #000}.leaflet-tooltip.lbl::before{display:none}
+.leaflet-control-attribution{background:rgba(11,11,13,.75)!important;color:#8c8a92!important;border-radius:8px 0 0 0}.leaflet-control-attribution a{color:#cfccd3!important}
+.panel{position:absolute;z-index:600;left:max(10px,calc((100vw - 1240px)/2));top:calc(78px + env(safe-area-inset-top));max-height:calc(100% - 92px - env(safe-area-inset-top));width:400px;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;--glass:rgba(23,23,27,.72);color:#f4f1ec}
+.pgrab{display:none}
+.psearch{display:flex;align-items:center;gap:10px;margin:14px 16px 4px;padding:0 16px;min-height:48px;border-radius:999px;background:rgba(244,241,236,.07);border:1px solid rgba(244,241,236,.1);flex:none}
+.psearch svg{width:20px;height:20px;fill:none;stroke:#8c8a92;stroke-width:2;stroke-linecap:round;flex:none}
+.psearch input{flex:1;min-width:0;min-height:46px;border:0;background:none;outline:0;font:600 16px var(--fs);color:#f4f1ec}
+.psearch:focus-within{border-color:rgba(244,241,236,.4)}
+.pscroll{flex:1;overflow:auto;padding:6px 20px 20px;overscroll-behavior:contain}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.chip{all:unset;cursor:pointer;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid rgba(244,241,236,.14);border-radius:999px;font:700 13px/1 var(--fs);color:#cfccd3}
+.chip[aria-pressed=true]{background:#f4f1ec;color:#0b0b0d;border-color:#f4f1ec}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.zs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:12px;border-radius:16px;background:rgba(244,241,236,.05)}
+.zs i{width:8px;height:38px;border-radius:4px}.zs .z1{background:#e2412f}.zs .z3{background:#3e6be0}
+.zs b{display:block;font:800 19px/1.1 var(--fd)}.zs span{display:block;font-size:12px;color:#a6a3ab;margin-top:3px}
+.stats .note{grid-column:1/-1;font-size:12px;margin:2px 0 0}
+.ph{font:800 20px/1 var(--fd);margin:22px 0 4px;text-transform:uppercase;letter-spacing:-.01em}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 2px;border-top:1px solid rgba(244,241,236,.1);cursor:pointer}
+.row:first-child{border-top:0}.row:hover .no,.row:focus-visible .no{color:#e2412f}.row:focus-visible{outline:3px solid #f4f1ec;outline-offset:2px;border-radius:8px}
+.row .no{font:800 26px/1 var(--fd);color:#8c8a92;min-width:2ch}.row b{display:block;font:800 17px/1.2 var(--fd)}.row small{display:block;margin-top:4px;color:#a6a3ab;font-size:13px}
+.zt{font:700 11px/1 var(--fs);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1px solid rgba(244,241,236,.2);white-space:nowrap}.zt[data-zone="1h"]{border-color:#e2412f;color:#ff8a7a}.zt[data-zone="3h"]{border-color:#3e6be0;color:#8fb0ff}
+.pback{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font:800 14px var(--fs);color:#a6a3ab}.pback:hover{color:#f4f1ec}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:14px;align-items:start}
+.sv .lab{color:#a29d95}.sv .lab b{color:#e2412f}
+.sv h2{font:800 26px/1.1 var(--fd);margin:8px 0 6px}.sv .meta{margin:0 0 12px;color:#cfccd3;font-weight:700;font-size:15px}
+.svst svg{width:70px;height:auto;overflow:visible}
+.ztag{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(226,65,47,.6);color:#ff8a7a;font:700 12px/1 var(--fs)}
+.pacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.pacts .pill{min-height:46px;padding:11px 18px;font-size:14px}
+.vsteps{list-style:none;margin:16px 0 18px;padding:0}
+.vsteps li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:0 0 18px}
+.vsteps li::before{content:"";position:absolute;left:21px;top:46px;bottom:2px;width:2px;background:rgba(244,241,236,.12)}.vsteps li:last-child::before{display:none}
+.vsteps b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#222228;color:#e2412f;font:800 15px var(--fd)}
+.vsteps strong{display:block;font:800 18px/1.2 var(--fd);margin-top:3px}.vsteps span{color:#a6a3ab;font-size:14px}.vsteps a{text-decoration:none}.vsteps a:hover strong{color:#ff8a7a}
+.mctl{position:absolute;z-index:600;right:max(10px,calc((100vw - 1240px)/2));top:calc(78px + env(safe-area-inset-top));display:grid;gap:8px}
+.mctl .ib{--glass:rgba(23,23,27,.72);--glass-edge:rgba(244,241,236,.1);color:#f4f1ec}.mctl .ib[aria-expanded=true]{background:#f4f1ec;color:#0b0b0d}
+.lyr{position:absolute;z-index:650;right:calc(max(10px,calc((100vw - 1240px)/2)) + 54px);top:calc(78px + env(safe-area-inset-top) + 156px);width:270px;border-radius:20px;padding:14px 14px 8px;--glass:rgba(23,23,27,.82);--glass-edge:rgba(244,241,236,.1);color:#f4f1ec}
+.lyr .lab{display:block;margin:0 4px 6px}
+.tg{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) 40px;gap:12px;align-items:center;width:100%;min-height:46px;padding:0 4px;font:700 14px/1.2 var(--fs)}
+.tg i{width:22px;height:14px;border-radius:4px}.tg .z1{background:rgba(226,65,47,.6);border:2px solid #e2412f}.tg .z3{background:rgba(62,107,224,.35);border:2px solid #3e6be0}.tg .pt{width:16px;height:16px;border-radius:50%;background:#e2412f;border:3px solid #f4f1ec;margin:0 3px}.tg .sat{background:linear-gradient(135deg,#5b6b3c,#8a7a52 50%,#3d4a5c)}
+.tg em{position:relative;width:40px;height:24px;border-radius:999px;background:#2c2c33;transition:background .2s ease}.tg em::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#f4f1ec;transition:transform .2s var(--ease-out)}
+.tg[aria-checked=true] em{background:#e2412f}.tg[aria-checked=true] em::after{transform:translateX(16px)}
+.tg:focus-visible{outline:3px solid #f4f1ec;outline-offset:2px;border-radius:10px}
+@media(max-width:760px){
+ .panel{left:0;right:0;bottom:0;top:auto;width:auto;height:86svh;max-height:none;border-radius:26px 26px 0 0;border-bottom:0;transform:translateY(calc(100% - 210px));transition:transform .42s var(--ease-spring)}
+ .panel.drag{transition:none}
+ .pgrab{display:block;flex:none;padding:10px 0 2px;touch-action:none;cursor:grab}.pgrab i{display:block;width:40px;height:5px;border-radius:3px;background:#8c8a92;opacity:.6;margin:0 auto}
+ .psearch{margin-top:8px;touch-action:none}
+ .pscroll{padding-bottom:calc(24px + var(--tb))}
+ .leaflet-bottom.leaflet-right{bottom:calc(var(--tb) + 128px)}
+ .lyr{right:62px;top:calc(78px + env(safe-area-inset-top))}
+}
+</style>
+<div id="mapv" hidden>
+ <div id="lmap" role="region" aria-label="Газрын зураг" data-ta="nav_map"></div>
+ <aside id="panel" class="panel glass" aria-label="Дурсгалууд">
+  <div class="pgrab" id="pgrab"><i></i></div>
+  <label class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" autocomplete="off" placeholder="Дурсгал хайх"></label>
+  <div class="pscroll" id="pscroll">
+   <div id="pv-list">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <p class="note" data-t="sites_p">Туршилтын бүсийн жишээ дурсгал. Археологичдын жагсаалт ирэхэд нэмэгдэнэ.</p>
+    <h2 class="ph" data-t="zones_t">Бүсүүд.</h2>
+    <div class="stats" id="stats"></div>
+   </div>
+   <div id="pv-site" hidden>
+    <button class="pback" id="pv-back" type="button" data-t="back_list">← Жагсаалт</button>
+    <div class="sv"><div><span class="lab" id="sv-era"></span><h2 id="sv-n"></h2><p class="meta" id="sv-m"></p><span class="ztag" id="sv-z"></span><p class="note" id="sv-d"></p></div><div class="svst" id="sv-st" aria-hidden="true"></div></div>
+    <div class="pacts"><a class="pill red" id="sv-more" href="#" data-t="more">Дэлгэрэнгүй →</a><a class="pill glass" id="sv-dir" target="_blank" rel="noopener" data-t="dir">Чиглэл авах →</a></div>
+   </div>
+   <div id="pv-route" hidden>
+    <h2 class="ph" data-t="route_t">Маршрут.</h2><p class="note" style="margin-top:6px" data-t="route_p">Жишээ аялал: Улаанбаатараас нэг өдөрт.</p>
+    <ol class="vsteps" id="steps"></ol>
+    <a class="pill red" id="r-dir" target="_blank" rel="noopener" data-t="dir">Чиглэл авах →</a>
+    <p class="note" data-t="route_n">Олон зогсоолтой маршрутыг археологичдын жагсаалт ирсний дараа нэмнэ.</p>
+   </div>
+  </div>
+ </aside>
+ <div class="mctl"><button class="ib glass" id="zin" type="button" aria-label="Томруулах" data-ta="zin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib glass" id="zout" type="button" aria-label="Жижигрүүлэх" data-ta="zout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="ib glass" id="locate" type="button" aria-label="Миний байршил" data-ta="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="ib glass" id="lyr-b" type="button" aria-label="Давхарга" data-ta="layers" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button></div>
+ <div id="layers" class="lyr glass" hidden><span class="lab" data-t="layers">Давхарга</span>
+  <button class="tg" type="button" role="switch" aria-checked="true" data-l="z1"><i class="z1"></i><span data-t="z1">1 цагийн бүс</span><em></em></button>
+  <button class="tg" type="button" role="switch" aria-checked="true" data-l="z3"><i class="z3"></i><span data-t="z3">3 цагийн бүс</span><em></em></button>
+  <button class="tg" type="button" role="switch" aria-checked="true" data-l="sites"><i class="pt"></i><span data-t="lg_site">Дурсгал</span><em></em></button>
+  <button class="tg" type="button" role="switch" aria-checked="false" data-l="sat"><i class="sat"></i><span data-t="lyr_sat">Хиймэл дагуул</span><em></em></button>
+ </div>
+</div>
+
+<main id="about-v" hidden>
 <style>
 .story{position:relative;height:520vh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;border-bottom:3px solid var(--ink)}
@@ -140,108 +234,13 @@ a{color:inherit}[hidden]{display:none!important}
   </div>
  </div>
 </section>
-
 <style>
 @media(max-width:760px){.stage .rail{bottom:calc(14px + var(--tb))}.stage .copy{bottom:calc(66px + var(--tb))}}
 @media(max-width:760px) and (max-height:720px){.stage .intro p{display:none}}
-.sec{padding:clamp(64px,9vw,128px) var(--g);border-bottom:3px solid var(--ink)}
-.in{max-width:var(--w);margin:0 auto}
-.sec .in{display:flex;gap:clamp(16px,3vw,44px);align-items:flex-start}
-.sec .in>.mn{flex:none;padding-top:6px;font-size:clamp(30px,4.2vw,60px)}
-.sec .bd{flex:1}
-.sh{margin-bottom:clamp(28px,4vw,48px)}
-.sh h2{font:800 clamp(34px,6vw,80px)/.95 var(--fd);margin:0 0 16px;text-transform:uppercase;letter-spacing:-.01em}
-.sh p{margin:0;color:var(--soft);max-width:52ch;font-size:clamp(16px,1.5vw,19px)}
-.mapg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
-.legend{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
-.legend li{display:flex;align-items:center;gap:12px;font-weight:700}
-.legend i{width:28px;height:16px;flex:none}
-.legend .z1{background:rgba(226,65,47,.45);border:2px solid var(--red)}.legend .z3{background:rgba(62,107,224,.25);border:2px solid var(--sky)}
-.legend .pt{width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid var(--ink);margin:0 5px}
-.legend .me{width:16px;height:16px;border-radius:50%;background:var(--sky);border:3px solid var(--ink);margin:0 6px}
-#sheet{display:none;position:relative;margin-top:22px;border-top:3px solid var(--ink);padding-top:16px}
-#sheet.open{display:block}#sheet .grab{display:none}#sh-x{position:absolute;right:0;top:10px}
-#sheet h3{font:800 24px/1.1 var(--fd);margin:8px 0 6px}
-#sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-#sheet .btn{min-height:44px;padding:10px 16px;font-size:14px}
-#lmap{height:min(72vh,680px);min-height:420px;border:3px solid var(--ink);background:#111114}
-.leaflet-container{font-family:var(--fs);background:#111114}
-.leaflet-tooltip.lbl{background:none;border:0;box-shadow:none;color:#f4f1ec;font:800 12px/1 var(--fs);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px #000}
-.leaflet-tooltip.lbl::before{display:none}
-.leaflet-control-attribution{background:rgba(11,11,13,.8)!important;color:#8c8a92!important}.leaflet-control-attribution a{color:#cfccd3!important}
-.leaflet-touch .leaflet-bar,.leaflet-bar{border:0!important;box-shadow:none!important;background:none!important;display:grid;gap:8px}
-.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:42px;border-radius:50%!important;border:1px solid rgba(244,241,236,.1)!important;background:rgba(23,23,27,.62)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);color:#f4f1ec!important;box-shadow:0 10px 30px rgba(0,0,0,.45);font:400 22px/42px var(--fs)!important}
-#mapbox{position:relative}#locate{position:absolute;z-index:500;top:12px;right:12px;--glass:rgba(23,23,27,.62);--glass-edge:rgba(244,241,236,.1);color:#f4f1ec}
-@media(max-width:860px){.mapg{grid-template-columns:1fr}.mapg>#mapbox{order:-1}#lmap{height:62vh}
- #sheet{display:block;position:fixed;z-index:1100;left:0;right:0;bottom:0;margin:0;border:1px solid var(--glass-edge);border-bottom:0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:rgba(23,23,27,.86);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 -10px 30px rgba(0,0,0,.45);transform:translateY(110%);visibility:hidden;transition:transform .42s var(--ease-spring),visibility 0s linear .42s;touch-action:none}
- #sheet.open{transform:none;visibility:visible;transition:transform .42s var(--ease-spring)}
- #sheet .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.6;margin:0 auto 14px}
- #sh-x{top:10px;right:10px}}
 </style>
-<section class="sec" id="map" aria-labelledby="map-t">
- <div class="in"><span class="mn" aria-hidden="true">ᠭᠠᠵᠠᠷ ᠤ᠋ᠨ ᠵᠢᠷᠤᠭ</span><div class="bd">
-  <div class="sh"><h2 id="map-t" data-t="map_t">Газрын зураг.</h2><p data-t="map_p">Улаанбаатараас машинаар 1 ба 3 цагт хүрэх бүс, түүн доторх дурсгалууд.</p></div>
-  <div class="mapg">
-  <div>
-   <ul class="legend"><li><i class="z1"></i><span data-t="z1">1 цагийн бүс</span></li><li><i class="z3"></i><span data-t="z3">3 цагийн бүс</span></li><li><i class="pt"></i><span data-t="lg_site">Дурсгал</span></li><li><i class="me"></i><span data-t="lg_me">Таны байршил</span></li></ul>
-   <p class="note" id="locmsg" role="status"></p>
-   <div id="sheet" role="dialog" aria-labelledby="sh-n"><div class="grab"></div><button class="ib" id="sh-x" type="button" aria-label="Хаах" data-ta="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="lab" id="sh-m"></span><h3 id="sh-n"></h3><p class="note" id="sh-d"></p><div class="acts"><a class="btn" id="sh-more" href="#" data-t="more">Дэлгэрэнгүй →</a><a class="btn ghost" id="sh-dir" target="_blank" rel="noopener" data-t="dir">Чиглэл авах →</a></div></div>
-   <p class="note" data-t="foot">3 цагийн бүс туршилтын бүсийн (Улаанбаатар, Төв аймаг + 20 км) замын өгөгдлөөр хязгаарлагдсан. Хурд нь эхний таамаглал, түгжрэлгүй үеийнх.</p>
-  </div>
-  <div id="mapbox"><div id="lmap" role="region" aria-label="Газрын зураг"></div><button class="ib glass" id="locate" type="button" aria-label="Миний байршил" data-ta="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
-  </div>
- </div>
- </div>
-</section>
-
-<style>
-.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
-#q{flex:1 1 260px;min-height:48px;padding:10px 16px;font:600 16px var(--fs);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{all:unset;cursor:pointer;min-height:40px;padding:0 16px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;font:700 14px/1 var(--fs);color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hr-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:end;padding:24px 0;border-top:3px solid var(--ink);color:var(--ink);text-decoration:none}
-.hr-card:last-child{border-bottom:3px solid var(--ink)}
-.hr-card__no{font:800 40px/.9 var(--fd);color:var(--muted);min-width:2.2ch;transition:color .15s ease}
-.hr-card__name{font:700 26px/1.1 var(--fd);margin:0}
-.hr-card__meta{margin-top:8px;font:700 12px/1.3 var(--fs);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.hr-card__zone{font:700 12px/1 var(--fs);letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid var(--line);white-space:nowrap}
-.hr-card__zone[data-zone="1h"]{border-color:var(--red);color:var(--red)}.hr-card__zone[data-zone="3h"]{border-color:var(--sky)}
-.hr-card:hover .hr-card__no{color:var(--red)}
-@media(max-width:560px){.hr-card{grid-template-columns:auto minmax(0,1fr)}.hr-card__zone{grid-column:2;justify-self:start}.hr-card__no{font-size:28px}.hr-card__name{font-size:22px}}
-</style>
-<section class="sec" id="sites" aria-labelledby="sites-t">
- <div class="in">
-  <span class="mn" aria-hidden="true">ᠳᠤᠷᠠᠰᠬᠠᠯ ᠤ᠋ᠳ</span><div class="bd"><div class="sh"><h2 id="sites-t" data-t="sites_t">Дурсгалууд.</h2><p data-t="sites_p">Туршилтын бүсийн жишээ дурсгал. Археологичдын жагсаалт ирэхэд нэмэгдэнэ.</p></div>
-  <div class="tools"><input id="q" type="search" aria-label="Дурсгал хайх" placeholder="Дурсгал хайх"><div class="chips" id="chips"></div></div>
-  <div id="list"></div>
- </div>
- </div>
-</section>
-
-<style>
-.steps{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border-top:3px solid var(--ink)}
-.steps li{position:relative;padding:18px 18px 0 0}
-.steps li+li{padding-left:18px;border-left:1px solid var(--line)}
-.steps b{display:block;font:800 40px/.9 var(--fd);color:var(--red);margin-bottom:12px}
-.steps strong{display:block;font:700 22px/1.15 var(--fd);margin-bottom:6px;overflow-wrap:break-word}
-.steps a{text-decoration:none}.steps a:hover strong{color:var(--red)}
-.steps span{color:var(--soft);font-size:15px}
-@media(max-width:760px){.steps{grid-template-columns:1fr}.steps li,.steps li+li{padding:16px 0;border-left:0;border-bottom:1px solid var(--line)}.steps b{font-size:28px}}
-</style>
-<section class="sec" id="route" aria-labelledby="route-t">
- <div class="in">
-  <span class="mn" aria-hidden="true">ᠮᠠᠷᠱᠷᠦᠢᠲ</span><div class="bd"><div class="sh"><h2 id="route-t" data-t="route_t">Маршрут.</h2><p data-t="route_p">Жишээ аялал: Улаанбаатараас нэг өдөрт.</p></div>
-  <ol class="steps" id="steps"></ol>
-  <a class="btn" id="r-dir" target="_blank" rel="noopener" data-t="dir">Чиглэл авах →</a>
-  <p class="note" data-t="route_n">Олон зогсоолтой маршрутыг археологичдын жагсаалт ирсний дараа нэмнэ.</p>
- </div>
- </div>
-</section>
-
 <style>
 .about{background:var(--red);color:#0b0b0d;padding:clamp(56px,9vw,120px) var(--g)}
-.about .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px)}
+.about .in{max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px)}
 .about h2{font:800 clamp(34px,6vw,80px)/.95 var(--fd);margin:0 0 clamp(28px,4vw,48px);letter-spacing:-.01em;text-transform:uppercase}
 .about ul{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid #0b0b0d}
 .about li{padding:18px 20px 0 0}
@@ -252,7 +251,7 @@ a{color:inherit}[hidden]{display:none!important}
 .about small{display:block;margin-top:28px;font-weight:600;opacity:.75}
 @media(max-width:760px){.about .in{grid-template-columns:1fr}.about .mn{display:none}.about ul{grid-template-columns:1fr}.about li{padding:16px 0;border-bottom:1px solid rgba(11,11,13,.35)}}
 </style>
-<section class="about" id="about">
+<section class="about" id="about-band">
  <div class="in">
   <div>
    <h2 data-t="ab_t">Газар дээр нь очиж мэдэр.</h2>
@@ -353,7 +352,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 footer b{color:var(--ink);font:800 16px/1.4 var(--fd)}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--tb));translate:-50% 0;z-index:2000;border-radius:999px;padding:12px 20px;font-weight:700}
 </style>
-<footer><b>Өвийн жим</b><span data-t="foot2">Археологийн өвийн биет дурсгалд тулгуурласан аяллын маршрут · DataQuest төсөл · Газрын зураг: © Esri, © OpenStreetMap, багийн ArcGIS шинжилгээ</span></footer>
+<footer id="foot"><b>Өвийн жим</b><span data-t="foot2">Археологийн өвийн биет дурсгалд тулгуурласан аяллын маршрут · DataQuest төсөл · Газрын зураг: © Esri, © OpenStreetMap, багийн ArcGIS шинжилгээ</span></footer>
 <div id="toast" class="glass" role="status" hidden></div>
 
 <script>
@@ -506,7 +505,7 @@ const SITES=[{id:"ts-001",lat:47.6945,lon:107.4759,zone:60,period:"turk",public:
 const UB=[47.9186,106.9176];
 const ERA={bronze:0,turk:1,empire:2,xiongnu:0};
 const T={
- mn:{view3d:"3D-ээр харах",drag:"Чирж эргүүлнэ",placard:"Жишээ 3D загвар · хэмжээ, хэлбэр батлагдаагүй",tab_map:"Газрын зураг",tab_sites:"Дурсгалууд",tab_route:"Маршрут",tab_about:"Тухай",close:"Хаах",langl:"Хэл солих",ub:"Улаанбаатар",zm:"Зуунмод",nav_map:"Газрын зураг",nav_sites:"Дурсгалууд",nav_route:"Маршрут",nav_about:"Төслийн тухай",goMap:"Газрын зураг →",
+ mn:{zones_t:"Бүсүүд.",back_list:"← Жагсаалт",layers:"Давхарга",lyr_sat:"Хиймэл дагуул",zin:"Томруулах",zout:"Жижигрүүлэх",st_n:" дурсгал",view3d:"3D-ээр харах",drag:"Чирж эргүүлнэ",placard:"Жишээ 3D загвар · хэмжээ, хэлбэр батлагдаагүй",tab_map:"Газрын зураг",tab_sites:"Дурсгалууд",tab_route:"Маршрут",tab_about:"Тухай",close:"Хаах",langl:"Хэл солих",ub:"Улаанбаатар",zm:"Зуунмод",nav_map:"Газрын зураг",nav_sites:"Дурсгалууд",nav_route:"Маршрут",nav_about:"Төслийн тухай",goMap:"Газрын зураг →",
   h_lab:"Монголын археологийн өв",h_t:"Чулуун дээрх түүх.",h_p:"Гурван мянган жилийн өмнөх буган хөшөөнөөс өнөөдрийн QR код хүртэл. Дурсгалаа газрын зураг дээрээс олж, газар дээр нь очиж мэдэр.",h_scroll:"Гүйлгээд үз ↓",hint:"Гүйлгэ ↓",
   e0n:"Хүрлийн үе",e0k:"Буган хөшөө",e0p:"МЭӨ 1200–700 оны үед тэнгэр өөд нисэх мэт бугыг чулуун хөшөөнд сийлжээ.",
   e1n:"Түрэгийн үе",e1k:"Гэрэлт хөшөө",e1p:"VIII зуунд түүхээ Орхон-Енисейн руни үсгээр чулуунд бичиж үлдээжээ. Жишээ нь Тоньюкукийн бичээс.",
@@ -525,7 +524,7 @@ const T={
   fact:["Он цаг","Хүртээмж","Байршил","Олдвор хадгалагдаж буй музей"],zone:{60:"1 цагийн бүсэд",180:"3 цагийн бүсэд"},zs:{60:"1 цаг",180:"3 цаг"},
   per:{bronze:"Хүрлийн үе",turk:"Түрэгийн үе",xiongnu:"Хүннү",empire:"Монголын эзэнт гүрэн"},
   rules:["Хөшөөнд бүү авир, бүү түшиж зогс.","Бичээс, сийлбэрийг гараар бүү хүр, бүү зур.","Чулуу, олдвор бүү ав; хогоо буцааж ав.","Өвөл хөдөөгийн зам цас, мөстэй байж болно: дулаан хувцас, түлшээ бэлд."]},
- en:{view3d:"View in 3D",drag:"Drag to rotate",placard:"Placeholder 3D model · size and form unconfirmed",tab_map:"Map",tab_sites:"Monuments",tab_route:"Route",tab_about:"About",close:"Close",langl:"Switch language",ub:"Ulaanbaatar",zm:"Zuunmod",nav_map:"Map",nav_sites:"Monuments",nav_route:"Route",nav_about:"About",goMap:"Map →",
+ en:{zones_t:"Zones.",back_list:"← List",layers:"Layers",lyr_sat:"Satellite",zin:"Zoom in",zout:"Zoom out",st_n:" monuments",view3d:"View in 3D",drag:"Drag to rotate",placard:"Placeholder 3D model · size and form unconfirmed",tab_map:"Map",tab_sites:"Monuments",tab_route:"Route",tab_about:"About",close:"Close",langl:"Switch language",ub:"Ulaanbaatar",zm:"Zuunmod",nav_map:"Map",nav_sites:"Monuments",nav_route:"Route",nav_about:"About",goMap:"Map →",
   h_lab:"Mongolian archaeological heritage",h_t:"History in stone.",h_p:"From 3,000-year-old deer stones to today's QR codes. Find heritage on the map, then go and feel it on site.",h_scroll:"Scroll ↓",hint:"Scroll ↓",
   e0n:"Bronze Age",e0k:"Deer stone",e0p:"Around 1200–700 BCE, deer that seem to fly skyward were carved into standing stones.",
   e1n:"Turkic period",e1k:"Inscribed stele",e1p:"In the 8th century, history was written in stone in Old Turkic runes. One example: the Tonyukuk inscription.",
@@ -545,7 +544,7 @@ const T={
   per:{bronze:"Bronze Age",turk:"Turkic period",xiongnu:"Xiongnu",empire:"Mongol Empire"},
   rules:["Do not climb or lean on the steles.","Do not touch or mark inscriptions and carvings.","Take no stones or artefacts; take your litter home.","Rural roads can be snowy and icy in winter: bring warm clothes and enough fuel."]}};
 
-let L_="mn",per="all",me=null,map=null,zl=null,meLayer=null,cur=null,cities=[];
+let L_="mn",per="all",me=null,map=null,meLayer=null,cities=[],mode="list",selId=null,snapK="peek";const lyr={},marks={};
 try{L_=localStorage.getItem("hr-lang")||"mn"}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -560,49 +559,75 @@ function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout
 function applyLang(){
  document.documentElement.lang=L_;$("lang").textContent=L_=="mn"?"EN":"MN";
  document.querySelectorAll("[data-t]").forEach(e=>{const v=T[L_][e.dataset.t];if(typeof v=="string")e.textContent=v});
- $("q").placeholder=tx("q");$("q").setAttribute("aria-label",tx("q"));
  document.querySelectorAll("[data-ta]").forEach(e=>{const v=T[L_][e.dataset.ta];if(v)e.setAttribute("aria-label",v)});
- renderList();renderRoute();if(cur&&$("sheet").classList.contains("open"))openSheet(cur);
+ $("q").placeholder=tx("q");$("q").setAttribute("aria-label",tx("q"));
+ renderList();renderStats();renderRoute();if(selId)renderSel();
  cities.forEach(m=>m.setTooltipContent(tx(m.k)));
  const s=SITES.find(x=>x.id===location.hash.slice(1));if(s)showSite(s);
+}
+const mob=()=>innerWidth<=760;
+function renderStats(){
+ const n1=SITES.filter(s=>s.zone<=60).length,n3=SITES.filter(s=>s.zone<=180).length;
+ $("stats").innerHTML=[["z1","3 909",n1],["z3","30 991",n3]].map(([k,a,n])=>`<div class="zs"><i class="${k}"></i><div><b>${a} км²</b><span>${esc(tx(k))} · ${n}${esc(tx("st_n"))}</span></div></div>`).join("")+`<p class="note">${esc(tx("foot"))}</p>`;
 }
 function renderList(){
  const used=["all",...new Set(SITES.map(s=>s.period))];
  $("chips").innerHTML=used.map(p=>`<button class="chip" type="button" data-p="${p}" aria-pressed="${p==per}">${esc(p=="all"?tx("all"):tx("per")[p])}</button>`).join("");
  const q=$("q").value.trim().toLowerCase();
  const list=SITES.filter(s=>(per=="all"||s.period==per)&&(!q||(s.mn.name+" "+s.en.name+" "+s[L_].type).toLowerCase().includes(q)));
- $("list").innerHTML=list.length?list.map(s=>{const d=dist(s);return `<a class="hr-card" href="#${esc(s.id)}"><span class="hr-card__no">${no(SITES.indexOf(s))}</span><span><h3 class="hr-card__name">${esc(s[L_].name)}</h3><div class="hr-card__meta">${esc(tx("per")[s.period])} · ${esc(s[L_].type)}${d!=null?" · "+d+tx("km"):""}</div></span><span class="hr-card__zone" data-zone="${s.zone==60?"1h":"3h"}">${esc(tx("zs")[s.zone])}</span></a>`}).join(""):`<p class="note">${esc(tx("none"))}</p>`;
+ $("list").innerHTML=list.length?list.map(s=>{const d=dist(s);return `<button class="row" type="button" data-id="${esc(s.id)}"><span class="no">${no(SITES.indexOf(s))}</span><span><b>${esc(s[L_].name)}</b><small>${esc(tx("per")[s.period])} · ${esc(s[L_].type)}${d!=null?" · "+d+tx("km"):""}</small></span><span class="zt" data-zone="${s.zone==60?"1h":"3h"}">${esc(tx("zs")[s.zone])}</span></button>`}).join(""):`<p class="note">${esc(tx("none"))}</p>`;
+ SITES.forEach(s=>{const m=marks[s.id];if(m&&m.setStyle){const on=list.includes(s);m.setStyle({opacity:on?1:.25,fillOpacity:on?1:.25})}});
 }
 function renderRoute(){
  const stops=SITES.filter(s=>s.public&&s.zone==60);
- const st=[[tx("r_start"),tx("r_start_s"),""],...stops.map(s=>[s[L_].name,`${tx("zone")[s.zone]} · ${tx("per")[s.period]}`,"#"+s.id]),[tx("r_qr"),tx("r_qr_s"),""],[tx("r_ar"),tx("r_ar_s"),""]];
- $("steps").style.setProperty("--n",st.length);
- $("steps").innerHTML=st.map(([a,b,h],i)=>`<li><b>${no(i)}</b>${h?`<a href="${esc(h)}"><strong>${esc(a)}</strong></a>`:`<strong>${esc(a)}</strong>`}<span>${esc(b)}</span></li>`).join("");
+ const st=[[tx("r_start"),tx("r_start_s"),""],...stops.map(s=>[s[L_].name,`${tx("zone")[s.zone]} · ${tx("per")[s.period]}`,s.id]),[tx("r_qr"),tx("r_qr_s"),""],[tx("r_ar"),tx("r_ar_s"),""]];
+ $("steps").innerHTML=st.map(([a,b,id],i)=>`<li><b>${no(i)}</b><div>${id?`<a href="#${esc(id)}"><strong>${esc(a)}</strong></a>`:`<strong>${esc(a)}</strong>`}<span>${esc(b)}</span></div></li>`).join("");
  const d=stops[stops.length-1];
  if(d){let u=dirURL(d,UB);if(stops.length>1)u+="&waypoints="+stops.slice(0,-1).map(s=>s.lat+","+s.lon).join("|");$("r-dir").href=u}
 }
-function openSheet(s){
- cur=s;$("sh-n").textContent=s[L_].name;$("sh-m").textContent=`${tx("per")[s.period]} · ${s[L_].type}`;
- const d=dist(s);$("sh-d").textContent=d!=null?tx("away")+d+tx("km"):tx("zone")[s.zone];
- $("sh-more").href="#"+s.id;$("sh-dir").href=dirURL(s);$("sh-dir").hidden=!s.public;$("sheet").classList.add("open");
+function setMode(m){mode=m;$("pv-list").hidden=m!="list";$("pv-site").hidden=m!="site";$("pv-route").hidden=m!="route";$("pscroll").scrollTop=0}
+function renderSel(){
+ const s=SITES.find(x=>x.id===selId);if(!s)return;const d=s[L_],k=ERA[s.period]??1,ds=dist(s);
+ $("sv-era").innerHTML=`<b>${no(k)}</b> · ${esc(tx("per")[s.period])}`;$("sv-n").textContent=d.name;$("sv-m").textContent=`${d.type} · ${s.public?d.place:tx("hidden")}`;
+ $("sv-z").textContent=tx("zone")[s.zone];$("sv-d").textContent=ds!=null?tx("away")+ds+tx("km"):"";
+ $("sv-more").href="#"+s.id;$("sv-dir").href=dirURL(s);$("sv-dir").hidden=!s.public;
+ $("sv-st").innerHTML=STONES[k].replace(/hr-clip-bronze/g,"hr-clip-pv");
 }
+function select(id,fly=true){
+ const s=SITES.find(x=>x.id===id);if(!s)return;selId=id;renderSel();setMode("site");snap("fit");
+ SITES.forEach(x=>{const m=marks[x.id];if(m&&m.setRadius)m.setRadius(x.id===id?15:11)});
+ if(fly&&map)focusOn([s.public?s.lat:s.area.lat,s.public?s.lon:s.area.lon],Math.max(map.getZoom(),9.5));
+}
+function deselect(){selId=null;setMode("list");SITES.forEach(x=>{const m=marks[x.id];if(m&&m.setRadius)m.setRadius(11)})}
+const P=()=>$("panel");
+function tbH(){const t=document.querySelector(".tabbar");return t&&mob()?innerHeight-t.getBoundingClientRect().top:0}
+function snapY(k){const H=P().offsetHeight,peek=tbH()+122,fit=$("pscroll").offsetTop+$("pv-"+mode).scrollHeight+tbH()+30,vis={peek,half:Math.max(peek,innerHeight*.56),full:H,fit:Math.min(H,Math.max(peek,fit))}[k];return Math.max(0,H-vis)}
+function snap(k){if(!mob()){P().style.transform="";return}snapK=k;P().style.transform=`translateY(${snapY(k)}px)`}
+function pad(){if(mob())return{tl:[24,90],br:[24,P().offsetHeight-snapY(snapK)+16]};const r=P().getBoundingClientRect();return{tl:[r.right+24,90],br:[80,24]}}
+function focusOn(ll,z){const p=pad(),sz=map.getSize(),cx=(p.tl[0]+sz.x-p.br[0])/2,cy=(p.tl[1]+sz.y-p.br[1])/2;map.flyTo(map.unproject(map.project(ll,z).subtract([cx-sz.x/2,cy-sz.y/2]),z),z,{duration:.8})}
+function fitAll(){const p=pad();map.fitBounds(lyr.z3.getBounds(),{paddingTopLeft:p.tl,paddingBottomRight:p.br})}
 function drawMap(){
  if(map||!window.L)return;
- map=L.map("lmap",{scrollWheelZoom:false,zoomSnap:.25});
- const E="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_";
- L.tileLayer(E+"Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"© Esri, HERE, Garmin, © OpenStreetMap"}).addTo(map);
- const feats=[...ZONES.features].sort((a,b)=>b.properties.ToBreak-a.properties.ToBreak);
- zl=L.geoJSON({type:"FeatureCollection",features:feats},{interactive:false,style:f=>f.properties.ToBreak==60?{color:"#e2412f",weight:2,fillColor:"#e2412f",fillOpacity:.45}:{color:"#3e6be0",weight:2,fillColor:"#3e6be0",fillOpacity:.25}}).addTo(map);
- map.fitBounds(zl.getBounds(),{padding:[16,16]});
- cities=[[UB[0],UB[1],"ub"],[47.7069,106.9494,"zm"]].map(([a,b,k])=>{const m=L.circleMarker([a,b],{radius:4,color:"#f4f1ec",weight:1,fillColor:"#f4f1ec",fillOpacity:1,interactive:false}).addTo(map).bindTooltip(tx(k),{permanent:true,direction:"left",className:"lbl"});m.k=k;return m});
- SITES.forEach(s=>{const m=s.public?L.circleMarker([s.lat,s.lon],{radius:11,color:"#f4f1ec",weight:3,fillColor:"#e2412f",fillOpacity:1}):L.circle([s.area.lat,s.area.lon],{radius:8000,color:"#e2412f",weight:2,dashArray:"6 6",fillOpacity:.1});m.addTo(map).on("click",e=>{L.DomEvent.stopPropagation(e);openSheet(s)})});
- map.on("click",closeSheet);
+ map=L.map("lmap",{zoomControl:false,zoomSnap:.25});
+ const E="https://server.arcgisonline.com/ArcGIS/rest/services/";
+ lyr.dark=L.tileLayer(E+"Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"© Esri, HERE, Garmin, © OpenStreetMap"}).addTo(map);
+ lyr.sat=L.tileLayer(E+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"© Esri, Maxar, Earthstar Geographics"});
+ [["z3",400],["z1",410],["pts",450]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z});
+ const zf=b=>({type:"FeatureCollection",features:ZONES.features.filter(f=>f.properties.ToBreak==b)});
+ lyr.z3=L.geoJSON(zf(180),{pane:"z3",interactive:false,style:{color:"#3e6be0",weight:2,fillColor:"#3e6be0",fillOpacity:.25}}).addTo(map);
+ lyr.z1=L.geoJSON(zf(60),{pane:"z1",interactive:false,style:{color:"#e2412f",weight:2,fillColor:"#e2412f",fillOpacity:.45}}).addTo(map);
+ cities=[[UB[0],UB[1],"ub"],[47.7069,106.9494,"zm"]].map(([a,b,k])=>{const m=L.circleMarker([a,b],{pane:"pts",radius:4,color:"#f4f1ec",weight:1,fillColor:"#f4f1ec",fillOpacity:1,interactive:false}).addTo(map).bindTooltip(tx(k),{permanent:true,direction:"left",className:"lbl"});m.k=k;return m});
+ lyr.sites=L.layerGroup().addTo(map);
+ SITES.forEach(s=>{const m=s.public?L.circleMarker([s.lat,s.lon],{pane:"pts",radius:11,color:"#f4f1ec",weight:3,fillColor:"#e2412f",fillOpacity:1}):L.circle([s.area.lat,s.area.lon],{pane:"pts",radius:8000,color:"#e2412f",weight:2,dashArray:"6 6",fillOpacity:.1});m.on("click",e=>{L.DomEvent.stopPropagation(e);select(s.id)});m.addTo(lyr.sites);marks[s.id]=m});
+ map.on("click",()=>{$("layers").hidden=true;$("lyr-b").setAttribute("aria-expanded","false");if(mode=="site"){deselect();snap("peek")}});
+ fitAll();renderList();
  new ResizeObserver(()=>map.invalidateSize()).observe($("lmap"));
 }
-const mapIO=new IntersectionObserver(es=>{if(es[0].isIntersecting){mapIO.disconnect();load("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js").then(drawMap).catch(e=>console.error(e))}},{rootMargin:"600px"});
+const LEAF="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+function ensureMap(){return load(LEAF).then(()=>{drawMap();map.invalidateSize()})}
 function locate(){
- const m=$("locmsg"),fail=()=>{m.textContent=tx("locno")};
- try{navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];if(map){if(meLayer)meLayer.remove();meLayer=L.circleMarker(me,{radius:8,color:"#f4f1ec",weight:3,fillColor:"#3e6be0",fillOpacity:1}).addTo(map);map.setView(me,Math.max(map.getZoom(),9))}m.textContent=tx("locok");renderList();if(cur&&$("sheet").classList.contains("open"))openSheet(cur)},fail,{timeout:10000})}catch(e){fail()}
+ const fail=()=>toast(tx("locno"));
+ try{navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];if(map){if(meLayer)meLayer.remove();meLayer=L.circleMarker(me,{pane:"pts",radius:8,color:"#f4f1ec",weight:3,fillColor:"#3e6be0",fillOpacity:1}).addTo(map);focusOn(me,Math.max(map.getZoom(),9))}toast(tx("locok"));renderList();if(selId)renderSel()},fail,{timeout:10000})}catch(e){fail()}
 }
 function showSite(s){
  const d=s[L_],k=ERA[s.period]??1;
@@ -646,29 +671,46 @@ function dustStart(){
   dust.raf=requestAnimationFrame(step)};dust.raf=requestAnimationFrame(step);
 }
 function dustStop(){dust.on=false;cancelAnimationFrame(dust.raf)}
+function firstVisit(){try{if(localStorage.getItem("hr-seen"))return false;localStorage.setItem("hr-seen","1");return true}catch(e){return false}}
+function setTab(k){document.querySelectorAll(".tab,.top nav a").forEach(t=>{if(t.dataset.sec===k)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")})}
 function route(){
  const h=location.hash.slice(1),s=SITES.find(x=>x.id===h);
- $("home").hidden=!!s;$("site").hidden=!s;if(!s)dustStop();closeSheet();setTab(s?"sites":curSec);
- if(s){showSite(s);scrollTo(0,0)}
- else{window.heroBoot&&window.heroBoot();mapIO.observe($("map"));const t=h&&document.getElementById(h);if(t)requestAnimationFrame(()=>t.scrollIntoView())}
+ const v=s?"site":h=="about"?"about":(h==""||h=="top")&&firstVisit()?"about":"map";
+ document.body.classList.remove("v-map","v-about","v-site");document.body.classList.add("v-"+v);
+ $("mapv").hidden=v!="map";$("about-v").hidden=v!="about";$("site").hidden=v!="site";$("foot").hidden=v=="map";
+ document.querySelector(".top").classList.remove("hide");
+ if(v!="site")dustStop();
+ setTab(v=="site"?"sites":v=="about"?"about":(h=="sites"||h=="route")?h:"map");
+ if(v=="site"){showSite(s);scrollTo(0,0)}
+ else if(v=="about"){window.heroBoot&&window.heroBoot();scrollTo(0,0)}
+ else ensureMap().then(()=>{
+  if(h=="route"){setMode("route");snap("fit")}
+  else if(h=="sites"){if(mode!="site")setMode("list");snap("half")}
+  else{if(mode=="route")setMode("list");snap(selId?"fit":"peek")}
+ }).catch(e=>console.error(e));
 }
-function closeSheet(){$("sheet").classList.remove("open");$("sheet").style.transform=""}
-$("sh-x").onclick=closeSheet;
-addEventListener("keydown",e=>{if(e.key=="Escape")closeSheet()});
-{let y0=null,dy=0;const sh=$("sheet");
- sh.addEventListener("pointerdown",e=>{if(innerWidth>860||e.target.closest("a,button"))return;y0=e.clientY;dy=0;sh.style.transition="none";sh.setPointerCapture(e.pointerId)});
- sh.addEventListener("pointermove",e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`});
- const end=()=>{if(y0==null)return;y0=null;sh.style.transition="";if(dy>80)closeSheet();else sh.style.transform=""};
- sh.addEventListener("pointerup",end);sh.addEventListener("pointercancel",end)}
-let curSec="";
-function setTab(k){document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.sec===k)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")})}
-{const vis=new Map(),io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target.id,e.intersectionRatio));let best="",r=.12;vis.forEach((v,k)=>{if(v>r){r=v;best=k}});curSec=best;if($("site").hidden)setTab(best)},{threshold:[0,.12,.3,.5,.8]});
- ["map","sites","route","about"].forEach(id=>io.observe($(id)))}
 {let ly=scrollY;const top=document.querySelector(".top");addEventListener("scroll",()=>{const y=scrollY;top.classList.toggle("hide",y>ly&&y>120);ly=y},{passive:true})}
 $("lang").onclick=()=>{L_=L_=="mn"?"en":"mn";try{localStorage.setItem("hr-lang",L_)}catch(e){}applyLang()};
 $("chips").onclick=e=>{const b=e.target.closest("[data-p]");if(b){per=b.dataset.p;renderList()}};
-$("q").oninput=renderList;
+$("q").oninput=()=>{if(mode!="list")setMode("list");renderList()};
+$("q").onfocus=()=>snap("full");
+$("list").onclick=e=>{const b=e.target.closest("[data-id]");if(b)select(b.dataset.id)};
+$("pv-back").onclick=()=>{deselect();snap("half")};
+$("zin").onclick=()=>map&&map.zoomIn();$("zout").onclick=()=>map&&map.zoomOut();
 $("locate").onclick=locate;
+$("lyr-b").onclick=()=>{const o=$("layers").hidden;$("layers").hidden=!o;$("lyr-b").setAttribute("aria-expanded",String(o))};
+$("layers").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||!map)return;const on=b.getAttribute("aria-checked")!="true",k=b.dataset.l;b.setAttribute("aria-checked",String(on));
+ if(k=="sat"){if(on){map.removeLayer(lyr.dark);lyr.sat.addTo(map)}else{map.removeLayer(lyr.sat);lyr.dark.addTo(map)}}
+ else if(on)lyr[k].addTo(map);else map.removeLayer(lyr[k])};
+addEventListener("keydown",e=>{if(e.key!="Escape")return;if(!$("layers").hidden){$("layers").hidden=true;$("lyr-b").setAttribute("aria-expanded","false")}else if(mode=="site"){deselect();snap("peek")}});
+{let y0=null,st=0,dy=0;const p=$("panel");
+ const down=e=>{if(!mob()||e.target.closest("input")&&snapK=="full")return;y0=e.clientY;st=snapY(snapK);dy=0;p.classList.add("drag");e.currentTarget.setPointerCapture(e.pointerId)};
+ const move=e=>{if(y0==null)return;dy=e.clientY-y0;p.style.transform=`translateY(${Math.max(0,st+dy)}px)`};
+ const up=()=>{if(y0==null)return;y0=null;p.classList.remove("drag");const y=Math.max(0,st+dy);
+  if(Math.abs(dy)<6){snap(snapK=="peek"?"half":snapK=="half"?"full":"peek");return}
+  let best="peek",bd=1e9;["peek","half","full"].forEach(k=>{const d=Math.abs(snapY(k)-y);if(d<bd){bd=d;best=k}});snap(best)};
+ [$("pgrab"),document.querySelector(".psearch")].forEach(h=>{h.addEventListener("pointerdown",down);h.addEventListener("pointermove",move);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)})}
+addEventListener("resize",()=>{if(!$("mapv").hidden)snap(snapK)});
 addEventListener("hashchange",route);
 applyLang();route();
 }
