@@ -292,8 +292,9 @@ a{color:inherit}[hidden]{display:none!important}
 .pill:active{transform:scale(.97)}.pill.red{background:#e2412f;color:#0b0b0d}
 .pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hall .backpill{position:absolute;z-index:3;left:max(var(--g),calc((100vw - 1240px)/2));top:calc(84px + env(safe-area-inset-top));min-height:44px;padding:10px 18px;font-size:14px}
-#s-3d{position:absolute;z-index:3;left:var(--hx);bottom:calc(2% + var(--tb));translate:-50% 0}
-.rot-hint{position:absolute;left:var(--hx);bottom:calc(3% + var(--tb));translate:-50% 0;font:700 12px/1 var(--fs);color:#6f6b66;opacity:0;transition:opacity .6s ease}.hall.ready .rot-hint{opacity:1}
+.ctrl{position:absolute;z-index:3;left:var(--hx);bottom:calc(2% + var(--tb));translate:-50% 0;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.ctrl .pill{min-height:44px;padding:10px 18px;font-size:14px}
+.rot-hint{font:700 12px/1 var(--fs);color:#6f6b66;opacity:0;transition:opacity .6s ease}.hall.ready .rot-hint{opacity:1}
 .panels{position:relative;z-index:2;margin:-100vh max(var(--g),calc((100vw - 1240px)/2)) 0 auto;margin-top:-100svh;width:min(460px,42vw);padding:calc(96px + env(safe-area-inset-top)) 0 80px;display:grid;gap:14px}
 .gp{background:rgba(23,23,27,.55);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(244,241,236,.1);border-radius:24px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45);color:#f4f1ec}
 .gp .grab{display:none}
@@ -319,11 +320,11 @@ a{color:inherit}[hidden]{display:none!important}
 .gp.report{background:rgba(226,65,47,.16);border-color:rgba(226,65,47,.35)}.gp.report p{margin:0;color:#ece9e4}
 @media(max-width:860px){
  .hall{--hx:50%}
- .stand{bottom:auto;top:calc(78px + env(safe-area-inset-top));height:min(52svh,440px)}
+ .stand{bottom:auto;top:calc(78px + env(safe-area-inset-top));height:min(46svh,400px)}
  .plinth{height:21%}.ex{bottom:15.5%}.placard{max-width:84%}
  .hall .backpill{display:none}
- #s-3d,.rot-hint{bottom:auto;top:calc(78px + env(safe-area-inset-top) + min(52svh,440px) + 14px)}
- .panels{width:auto;margin:-34svh 10px 0;padding:0 0 calc(24px + var(--tb))}
+ .ctrl{bottom:auto;top:calc(78px + env(safe-area-inset-top) + min(46svh,400px) + 10px)}
+ .panels{width:auto;margin:-26svh 10px 0;padding:0 0 calc(24px + var(--tb))}
  .gp.head{border-radius:28px;padding-top:12px}
  .gp .grab{display:block;width:40px;height:5px;border-radius:3px;background:#8c8a92;opacity:.6;margin:0 auto 10px}
 }
@@ -334,8 +335,7 @@ a{color:inherit}[hidden]{display:none!important}
   <div class="beam"></div><div class="lamp"></div><canvas id="dust" aria-hidden="true"></canvas>
   <a class="pill glass backpill" href="#sites" data-t="back">← Дурсгалууд</a>
   <div class="stand"><div class="pool"></div><div class="plinth"></div><div class="ex" id="s-ex"><div class="poster" id="s-poster" aria-hidden="true"></div></div><p class="placard" id="s-placard"></p></div>
-  <button class="pill glass" id="s-3d" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span data-t="view3d">3D-ээр харах</span></button>
-  <span class="rot-hint" data-t="drag">Чирж эргүүлнэ</span>
+  <div class="ctrl"><button class="pill glass" id="s-3d" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span data-t="view3d">3D-ээр харах</span></button><button class="pill glass" id="s-ar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span data-t="ar">AR-аар харах</span></button><span class="rot-hint" data-t="drag">Чирж эргүүлнэ</span></div>
  </div>
  <div class="panels">
   <section class="gp head"><div class="grab"></div><span class="lab" id="s-era"></span><h1 id="s-name"></h1><p class="meta" id="s-meta"></p><span class="tag" id="s-zone"></span>
@@ -617,7 +617,7 @@ function showSite(s){
  const url=location.origin+location.pathname+"#"+s.id;$("s-url").textContent=url;
  load("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(()=>{const q=$("qr");q.innerHTML="";new QRCode(q,{text:url,width:512,height:512,correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{});
  $("s-share").onclick=async()=>{try{if(navigator.share){await navigator.share({title:d.name,url});return}}catch(e){}try{await navigator.clipboard.writeText(url);toast(tx("copied"))}catch(e){toast(url)}};
- const ex=$("s-ex"),old=ex.querySelector("model-viewer");if(old&&old.dataset.id!==s.id){old.remove();ex.classList.remove("ready");$("hall").classList.remove("ready")}
+ const ex=$("s-ex"),old=ex.querySelector("model-viewer");if(old&&old.dataset.id!==s.id){old.remove();ex.classList.remove("ready");$("hall").classList.remove("ready");$("s-ar").hidden=true}
  $("s-poster").innerHTML=STONES[k].replace(/hr-clip-bronze/g,"hr-clip-site");
  const want3d=()=>{$("s-3d").hidden=true;show3D(s,d)};
  const c=navigator.connection,good=!c||(!c.saveData&&(!c.effectiveType||c.effectiveType==="4g"));
@@ -628,8 +628,9 @@ function show3D(s,d){
  const ex=$("s-ex");if(ex.querySelector("model-viewer"))return;
  const mv=document.createElement("model-viewer");mv.dataset.id=s.id;
  [["alt",d.name],["camera-controls",""],["auto-rotate",""],["rotation-per-second","14deg"],["auto-rotate-delay","0"],["disable-zoom",""],["disable-pan",""],["interaction-prompt","none"],["camera-orbit","20deg 84deg 5.5m"],["min-camera-orbit","auto 74deg 5.5m"],["max-camera-orbit","auto 92deg 5.5m"],["camera-target","0m 1.2m 0m"],["field-of-view","30deg"],["exposure","1.2"],["shadow-intensity","1.3"],["shadow-softness","0.7"],["environment-image","neutral"],["ar",""],["ar-modes","webxr scene-viewer quick-look"],["ar-scale","fixed"]].forEach(([a,b])=>mv.setAttribute(a,b));
- mv.innerHTML=`<button slot="ar-button" class="pill glass" style="position:absolute;right:0;bottom:0">${AR_SVG}${esc(tx("ar"))}</button>`;
- mv.addEventListener("load",()=>{ex.classList.add("ready");$("hall").classList.add("ready")});
+ mv.innerHTML='<button slot="ar-button" hidden aria-hidden="true" tabindex="-1"></button>';
+ mv.addEventListener("load",()=>{ex.classList.add("ready");$("hall").classList.add("ready");$("s-ar").hidden=!mv.canActivateAR});
+ $("s-ar").onclick=()=>{try{mv.activateAR()}catch(e){}};
  mv.src=GLB;ex.append(mv);
  load("https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js",true).catch(()=>{$("s-3d").hidden=false});
 }
